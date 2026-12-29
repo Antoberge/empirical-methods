@@ -16,9 +16,20 @@
     a.target = '_blank';
     a.rel = 'noopener';
   };
+  // Registration of the pairs: each button disappears after the deadline of its group.
+  function pairs(now) {
+    document.querySelectorAll('#pairs a').forEach(a => {
+      if (now < Date.parse(a.dataset.until)) return;
+      const e = document.createElement('span');
+      e.className = 'closed';
+      e.textContent = a.textContent.split(':')[0] + ': registration is closed.';
+      a.replaceWith(e);
+    });
+  }
   let shown = null;
   function update() {
     const now = Date.now();
+    pairs(now);
     const s = list.find(x => day(now) === day(x.open));
     const open = s && now >= Date.parse(s.open) && now < Date.parse(s.close);
     const anon = open && s.anon && now < Date.parse(s.anonClose);
