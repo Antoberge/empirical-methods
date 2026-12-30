@@ -1,4 +1,4 @@
-// Shows the form of today's class at the top of the page, on Paris time.
+// Shows the forms of today's class at the top of the page, on Paris time.
 (function () {
   const list = JSON.parse(document.getElementById('forms').textContent);
   const box = document.getElementById('today');
@@ -39,17 +39,19 @@
     box.replaceChildren();
     box.hidden = !s;
     if (!s) return;
-    add(box, 'h2', 'Form of today’s class');
-    add(box, 'p', 'Chapter ' + s.chapter + ', ' + s.group);
+    const several = s.forms.length > 1;
+    add(box, 'h2', several ? 'Forms of today’s class' : 'Form of today’s class');
+    add(box, 'p', s.group);
     if (open) {
       const p = add(box, 'p', '');
       if (anon) link(p, s.anon, 'Open the anonymous form', 'go second');
-      link(p, s.form, 'Open the chapter form', 'go');
-      add(box, 'p', 'The chapter form closes at ' + hour(s.close) + '.', 'note');
+      s.forms.forEach(f => link(p, f.form, 'Chapter ' + f.chapter + ' form', 'go'));
+      add(box, 'p', (several ? 'Choose the chapter shown on the screen. The forms close at ' : 'The chapter form closes at ')
+        + hour(s.close) + '.', 'note');
     } else if (now < Date.parse(s.open)) {
-      add(box, 'p', 'The link appears here at ' + hour(s.open) + '.', 'note');
+      add(box, 'p', (several ? 'The links appear here at ' : 'The link appears here at ') + hour(s.open) + '.', 'note');
     } else {
-      add(box, 'p', 'The form is closed.', 'note');
+      add(box, 'p', several ? 'The forms are closed.' : 'The form is closed.', 'note');
     }
   }
   update();
