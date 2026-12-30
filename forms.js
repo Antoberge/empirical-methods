@@ -1,9 +1,8 @@
-// Shows the forms of today's class at the top of the page, on Paris time.
+// Shows the forms of today's class at the top of the page, all day long, on Paris time.
 (function () {
   const list = JSON.parse(document.getElementById('forms').textContent);
   const box = document.getElementById('today');
   const day = t => new Date(t).toLocaleDateString('en-US', { timeZone: 'Europe/Paris' });
-  const hour = t => new Date(t).toLocaleTimeString('en-US', { timeZone: 'Europe/Paris', hour: 'numeric', minute: '2-digit' });
   const add = (parent, tag, text, cls) => {
     const e = document.createElement(tag);
     e.textContent = text;
@@ -30,29 +29,22 @@
   function update() {
     const now = Date.now();
     pairs(now);
-    const s = list.find(x => day(now) === day(x.open));
-    const open = s && now >= Date.parse(s.open) && now < Date.parse(s.close);
-    const anon = open && s.anon && now < Date.parse(s.anonClose);
-    const state = s ? [s.open, now < Date.parse(s.open), open, anon].join() : '';
+    const s = list.find(x => day(now) === day(x.day));
+    const state = s ? s.day : '';
     if (state === shown) return;            // nothing to redraw
     shown = state;
     box.replaceChildren();
     box.hidden = !s;
     if (!s) return;
-    const several = s.forms.length > 1;
+    const several = s.forms.length + (s.anon ? 1 : 0) > 1;
     add(box, 'h2', several ? 'Forms of today’s class' : 'Form of today’s class');
     add(box, 'p', s.group);
-    if (open) {
-      const p = add(box, 'p', '');
-      if (anon) link(p, s.anon, 'Open the anonymous form', 'go second');
-      s.forms.forEach(f => link(p, f.form, 'Chapter ' + f.chapter + ' form', 'go'));
-      add(box, 'p', (several ? 'Choose the chapter shown on the screen. The forms close at ' : 'The chapter form closes at ')
-        + hour(s.close) + '.', 'note');
-    } else if (now < Date.parse(s.open)) {
-      add(box, 'p', (several ? 'The links appear here at ' : 'The link appears here at ') + hour(s.open) + '.', 'note');
-    } else {
-      add(box, 'p', several ? 'The forms are closed.' : 'The form is closed.', 'note');
-    }
+    const p = add(box, 'p', '');
+    if (s.anon) link(p, s.anon, 'Open the anonymous form', 'go second');
+    s.forms.forEach(f => link(p, f.form, 'Chapter ' + f.chapter + ' form', 'go'));
+    add(box, 'p', (several ? 'Each form is open only during the class, when the professor opens it.'
+      : 'The form is open only during the class, when the professor opens it.')
+      + ' If a form is still closed, reload it once the professor has opened it.', 'note');
   }
   update();
   setInterval(update, 15000);
